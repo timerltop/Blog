@@ -381,81 +381,57 @@ import Icon from './Icon.astro';
       }
 
       try {
-        // Get search configuration from the global config
-        const searchConfig = (window as any).siteConfig?.commandPalette?.search || {
-          posts: true,
-          pages: false,
-          projects: false,
-          docs: false
-        };
-
-        // Get optional content types configuration
-        const optionalContentTypes = (window as any).siteConfig?.optionalContentTypes || {
-          projects: true,
-          docs: true
-        };
-
-        const allItems = [];
-        const promises = [];
-
-        // Load posts if enabled in search config
-        if (searchConfig.posts) {
-          promises.push(
-            fetch('/api/posts.json').then(response => 
-              response.ok ? response.json() : []
-            )
-          );
+        // Load from unified search index (includes body content for full-text search)
+        const response = await fetch('/search/search-index.json');
+        if (response.ok) {
+          const data = await response.json();
+          this.items = data;
         } else {
-          promises.push(Promise.resolve([]));
+          // Fallback to old API endpoints if search index doesn't exist yet
+          const searchConfig = (window as any).siteConfig?.commandPalette?.search || {
+            posts: true,
+            pages: false,
+            projects: false,
+            docs: false
+          };
+
+          const optionalContentTypes = (window as any).siteConfig?.optionalContentTypes || {
+            projects: true,
+            docs: true
+          };
+
+          const allItems = [];
+          const promises = [];
+
+          if (searchConfig.posts) {
+            promises.push(fetch('/api/posts.json').then(r => r.ok ? r.json() : []));
+          } else {
+            promises.push(Promise.resolve([]));
+          }
+
+          if (searchConfig.pages) {
+            promises.push(fetch('/api/pages.json').then(r => r.ok ? r.json() : []).catch(() => []));
+          } else {
+            promises.push(Promise.resolve([]));
+          }
+
+          if (searchConfig.projects && optionalContentTypes.projects) {
+            promises.push(fetch('/api/projects.json').then(r => r.ok ? r.json() : []));
+          } else {
+            promises.push(Promise.resolve([]));
+          }
+
+          if (searchConfig.docs && optionalContentTypes.docs) {
+            promises.push(fetch('/api/docs.json').then(r => r.ok ? r.json() : []).catch(() => []));
+          } else {
+            promises.push(Promise.resolve([]));
+          }
+
+          const [posts, pages, projects, docs] = await Promise.all(promises);
+          allItems.push(...posts, ...pages, ...projects, ...docs);
+          this.items = allItems;
         }
-
-        // Load pages if enabled in search config
-        if (searchConfig.pages) {
-          promises.push(
-            fetch('/api/pages.json').then(response => {
-              return response.ok ? response.json() : [];
-            }).catch(error => {
-              return [];
-            })
-          );
-        } else {
-          promises.push(Promise.resolve([]));
-        }
-
-        // Load projects if enabled in search config AND projects content type is enabled
-        if (searchConfig.projects && optionalContentTypes.projects) {
-          promises.push(
-            fetch('/api/projects.json').then(response => 
-              response.ok ? response.json() : []
-            )
-          );
-        } else {
-          promises.push(Promise.resolve([]));
-        }
-
-        // Load documentation if enabled in search config AND docs content type is enabled
-        if (searchConfig.docs && optionalContentTypes.docs) {
-          promises.push(
-            fetch('/api/docs.json').then(response => {
-              return response.ok ? response.json() : [];
-            }).catch(error => {
-              return [];
-            })
-          );
-        } else {
-          promises.push(Promise.resolve([]));
-        }
-
-        // Wait for all API calls to complete
-        const [posts, pages, projects, docs] = await Promise.all(promises);
-
-        // Add items to the array
-        allItems.push(...posts, ...pages, ...projects, ...docs);
-
-        this.items = allItems;
-        // Don't initialize Fuse.js immediately - wait until first search
       } catch (error) {
-        // Fallback to empty array
         this.items = [];
       }
     }
@@ -464,22 +440,23 @@ import Icon from './Icon.astro';
       try {
         // Add a small delay to ensure the module is ready
         await new Promise(resolve => setTimeout(resolve, 100));
-        
+
         // Try to load Fuse.js with better error handling
         const fuseModule = await import('fuse.js');
         const Fuse = fuseModule.default || fuseModule;
-        
+
         if (typeof Fuse === 'function') {
           this.fuse = new Fuse(this.items, {
             keys: [
-              { name: 'title', weight: 0.5 },
-              { name: 'description', weight: 0.2 },
-              { name: 'tags', weight: 0.3 }
+              { name: 'title', weight: 0.4 },
+              { name: 'description', weight: 0.15 },
+              { name: 'tags', weight: 0.2 },
+              { name: 'body', weight: 0.25 }
             ],
-            threshold: 0.3, // Lower threshold for more fuzzy matching
+            threshold: 0.35,
             includeScore: true,
             includeMatches: true,
-            minMatchCharLength: 1,
+            minMatchCharLength: 2,
             shouldSort: true,
             findAllMatches: true,
             ignoreLocation: true,

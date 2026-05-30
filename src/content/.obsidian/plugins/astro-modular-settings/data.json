@@ -1,5 +1,5 @@
 {
-  "runWizardOnStartup": true,
+  "runWizardOnStartup": false,
   "currentTemplate": "standard",
   "currentTheme": "oxygen",
   "customThemeFile": "custom",
@@ -12,11 +12,11 @@
     }
   },
   "siteInfo": {
-    "site": "https://astro-modular.netlify.app",
-    "title": "Astro Modular",
-    "description": "A flexible blog theme designed for Obsidian users.",
-    "author": "David V. Kimball",
-    "language": "en",
+    "site": "https://timerl.top",
+    "title": "timerl的个人网站",
+    "description": "一个展示作品，分享学习笔记的网站",
+    "author": "timerl",
+    "language": "zh",
     "faviconThemeAdaptive": true,
     "defaultOgImageAlt": "Astro Modular logo."
   },
@@ -41,11 +41,11 @@
     "showMobileMenu": true,
     "pages": [
       {
-        "title": "Posts",
+        "title": "文章",
         "url": "/posts/"
       },
       {
-        "title": "Projects",
+        "title": "展示",
         "url": "/projects/"
       },
       {
@@ -57,25 +57,16 @@
         "url": "/about/",
         "children": [
           {
-            "title": "Privacy Policy",
+            "title": "隐私政策",
             "url": "/privacy-policy/"
           }
         ]
-      },
-      {
-        "title": "GitHub",
-        "url": "https://github.com/davidvkimball/astro-modular"
       }
     ],
     "social": [
       {
-        "title": "X",
-        "url": "https://x.com/davidvkimball",
-        "icon": "x-twitter"
-      },
-      {
         "title": "GitHub",
-        "url": "https://github.com/davidvkimball",
+        "url": "https://github.com/timerltop",
         "icon": "github"
       }
     ]
@@ -185,8 +176,8 @@
     }
   },
   "typography": {
-    "headingFont": "Inter",
-    "proseFont": "Inter",
+    "headingFont": "JetBrains Mono",
+    "proseFont": "JetBrains Mono",
     "monoFont": "JetBrains Mono",
     "fontSource": "local",
     "fontDisplay": "swap",
@@ -226,7 +217,7 @@
     }
   },
   "deployment": {
-    "platform": "netlify"
+    "platform": "vercel"
   },
   "pluginConfig": {
     "obsidianSettings": {

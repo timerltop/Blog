@@ -21,13 +21,8 @@ const hasShortcut = siteConfig.commandPalette.shortcut && siteConfig.commandPale
 // Extract the key from the shortcut (e.g., 'ctrl+k' -> 'K')
 const shortcutKey = hasShortcut ? siteConfig.commandPalette.shortcut.split('+').pop()?.toUpperCase() || 'K' : '';
 
-// Check if all command palette sections are disabled
-const allSectionsDisabled = !siteConfig.commandPalette.sections.quickActions && 
-                            !siteConfig.commandPalette.sections.pages && 
-                            !siteConfig.commandPalette.sections.social;
-
-// Choose icon based on whether all sections are disabled (for no shortcut case)
-const paletteIcon = allSectionsDisabled ? 'search' : 'command';
+// Always use search icon for the command palette (full-text search)
+const paletteIcon = 'search';
 ---
 
 <header id="main-header" class="sticky top-0 z-40 w-full bg-white dark:bg-primary-950 transition-shadow duration-200">
@@ -170,13 +165,10 @@ const paletteIcon = allSectionsDisabled ? 'search' : 'command';
           hasShortcut ? (
             <button
               id="command-palette-trigger"
-              class="flex items-center space-x-2 px-3 py-2 text-sm text-primary-500 dark:text-primary-400 bg-primary-50 dark:bg-primary-800 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-700 transition-colors"
+              class="p-2 text-primary-500 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
               aria-label="Open command palette"
             >
               <Icon name={paletteIcon} class="w-5 h-5" />
-              <kbd class="text-xs font-medium text-primary-600 dark:text-primary-300">
-                {shortcutKey}
-              </kbd>
             </button>
           ) : (
             <button
