@@ -6,14 +6,12 @@ tags:
   - blog
 image: ""
 imageAlt: ""
-imageOG: false
-hideCoverImage: false
+imageOG: true
+hideCoverImage: true
 hideTOC: false
 targetKeyword: ""
 draft: false
 ---
----
-
 # 我发现的奇怪现象：用 SSH 连 GitHub 好像比 HTTPS 更稳
 
 > 我是个刚接触 GitHub 不久的新手，下面只是我个人的一点观察，不一定对，欢迎大家指正。
